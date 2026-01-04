@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animated Globe</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.154.0/three.min.js"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body style="margin: 0; overflow: hidden;">
+  <div id="container"></div>
+
+  <script>
+    // Setup Three.js Scene
+    const container = document.getElementById("container");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    container.appendChild(renderer.domElement);
+
+    // Add Globe
+    const geometry = new THREE.SphereGeometry(1, 64, 64);
+    const texture = new THREE.TextureLoader().load("path/to/earth_texture.jpg"); // Add Earth map
+    const material = new THREE.MeshBasicMaterial({ map: texture });
+    const globe = new THREE.Mesh(geometry, material);
+    scene.add(globe);
+
+    camera.position.z = 3;
+
+    // Animate Globe
+    function animate() {
+      requestAnimationFrame(animate);
+      globe.rotation.y += 0.001; // Rotate globe
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // Handle Zone Highlighting (message from Flutter)
+    function highlightZone(zoneName) {
+      console.log("Highlighting timezone:", zoneName);
+      // Add highlighting logic here
+    }
+
+    // Listen for messages from Flutter
+    window.addEventListener("message", event => {
+      if (event.data && event.data.type === "highlight") {
+        highlightZone(event.data.zone);
+      }
+    });
+  </script>
+</body>
+</html>
